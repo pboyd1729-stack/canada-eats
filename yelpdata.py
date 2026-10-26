@@ -1,3 +1,5 @@
+#Ariana Hrlic
+#yelp data to mysql database WIP 
 import json
 import pandas as pd
 import requests
