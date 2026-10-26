@@ -1,3 +1,7 @@
+--Ariana Hrlic
+--Initial Database Creation files 
+--Oracle 21c
+
 -- PART 1 Create Tables ------------------------------------------------------------
 
 DROP TABLE BUSINESS_CATEGORIES;
