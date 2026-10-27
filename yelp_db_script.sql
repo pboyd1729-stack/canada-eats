@@ -1,3 +1,5 @@
+--Ariana Hrlic
+--Database Creation Script
 -- PART 1 Create Tables ------------------------------------------------------------
 
 DROP TABLE BUSINESS_CATEGORIES;
