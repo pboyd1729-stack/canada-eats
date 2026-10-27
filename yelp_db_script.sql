@@ -1,7 +1,3 @@
---Ariana Hrlic
---Initial Database Creation files 
---Oracle 21c
-
 -- PART 1 Create Tables ------------------------------------------------------------
 
 DROP TABLE BUSINESS_CATEGORIES;
@@ -44,6 +40,11 @@ CREATE TABLE REVIEWS
     Review_Text    VARCHAR2(4000)
 );
 
+CREATE TABLE FAVOURITES
+(
+    User_ID       VARCHAR2(100) NOT NULL,
+    Business_ID   VARCHAR2(100) NOT NULL,
+);
 
 -- PART 2 Create Sequences ---------------------------------------------------------
 
@@ -72,6 +73,10 @@ ALTER TABLE REVIEWS
 ADD CONSTRAINT PK_REVIEWS
 PRIMARY KEY (Review_ID);
 
+ALTER TABLE FAVOURITES
+ADD CONSTRAINT PK_FAVOURITES
+PRIMARY KEY (User_ID, Business_ID)
+
 
 -- PART 4 Create Foreign Keys ------------------------------------------------------
 
@@ -89,6 +94,11 @@ REFERENCES CATEGORIES(Category_ID);
 
 ALTER TABLE REVIEWS
 ADD CONSTRAINT FK_REVIEWS_BUSINESS
+FOREIGN KEY (Business_ID)
+REFERENCES BUSINESSES(Business_ID);
+
+ALTER TABLE FAVOURITES
+ADD CONSTRAINT FK_FAVOURITES_BUSINESS
 FOREIGN KEY (Business_ID)
 REFERENCES BUSINESSES(Business_ID);
 
