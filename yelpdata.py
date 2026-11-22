@@ -1,5 +1,6 @@
-#Ariana Hrlic
-#yelp data to mysql database WIP 
+# Ariana Hrlic
+# Stats Canada Data set used for Canada Eats
+
 import json
 import pandas as pd
 import requests
@@ -10,58 +11,108 @@ import sys
 
 def getYelpData():
 
-    canadian_State_Codes = ["AB", "BC", "MB", "NB", "NL", "NS", "NT",
-    "NU", "ON", "PE", "QC", "SK", "YT"]
+    canadian_State_Codes = [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT",
+    ]
 
-    buisnesses = []
-    business_ids= []
-    business_name = []
-    address = [] 
-    city = []
-    state = []
-    postal_code = []
-    stars = [] 
-    review_count = []
-    is_open = []
-    attributes = [] 
-    cateogories = []
-    
+    with open("./CST8319_DB/ODBus_v1.csv", "r", encoding="latin1") as file:
 
-    with open("./CST8319_DB/yelp_academic_dataset_business.json", 'r', encoding='utf-8') as file:
+        df = pd.read_csv(file, dtype=str, low_memory=False)
 
-        for i, line in enumerate(file):
-            buisness = json.loads(line)
-            buisnesses.append(buisness)
+    print("Total businesses:", len(df))
 
-            business_ids.append(buisness["business_id"])
-            business_name.append(buisness["name"])
-            address.append(buisness["address"])
-            city.append(buisness["city"])
-            state.append(buisness["state"])
-            postal_code.append(buisness["postal_code"])
-            stars.append(buisness["stars"])
-            review_count.append(buisness["review_count"])
-            is_open.append(buisness["is_open"])
-            attributes.append(buisness["attributes"])
-            #cateogories.append(buisness["cateogories"])
-            
-            
-    
-    for i in range(len(business_ids)): 
-        current_state = state[i] 
+    keywords = [
+        "restaurant",
+        "fast food",
+        "cafe",
+        "coffee shop",
+        "pizza",
+        "takeout",
+        "diner",
+        "cafeteria",
+        "food truck",
+        "catering",
+        "snack bar",
+        "ice cream",
+        "drinking place",
+        "pub",
+    ]
 
-        for j in range(len(canadian_State_Codes)):
-            if current_state == canadian_State_Codes[j]:
-                print(business_ids[i], business_name[i],address[i],city[i],state[i],postal_code[i],stars[i],review_count[i])
-    
+    food_df = df[
+        df["NAICS_descr"].str.contains("|".join(keywords), case=False, na=False)
+        | df["business_sector"].str.contains("|".join(keywords), case=False, na=False)
+        | df["business_subsector"].str.contains(
+            "|".join(keywords), case=False, na=False
+        )
+    ].copy()
 
-    
+    food_df = food_df[
+        ~food_df["NAICS_descr"].str.contains(
+            "grocery|supermarket|convenience store|food retail", case=False, na=False
+        )
+    ]
 
-    
-    #print(buisnesses[0]["name"])
-    #print(state)
-getYelpData()
+    food_df = food_df[food_df["prov_terr"].isin(canadian_State_Codes)]
+
+    businesses_df = food_df[
+        [
+            "business_id_no",
+            "business_name",
+            "full_address",
+            "city",
+            "prov_terr",
+            "postal_code",
+            "business_sector",
+            "business_subsector",
+            "derived_NAICS",
+            "NAICS_descr",
+            "total_no_employees",
+            "status",
+            "latitude",
+            "longitude",
+        ]
+    ].copy()
+
+    businesses_df.columns = [
+        "Business_ID",
+        "Business_Name",
+        "Address",
+        "City",
+        "State",
+        "Postal_Code",
+        "Business_Sector",
+        "Business_Subsector",
+        "NAICS",
+        "NAICS_Description",
+        "Employees",
+        "Status",
+        "Latitude",
+        "Longitude",
+    ]
+
+    print("\nTotal Canadian restaurants:", len(businesses_df))
+
+    print("\nBusiness DataFrame:")
+    print(businesses_df.head(20).to_string(index=False))
+
+    # Export one CSV file
+    businesses_df.to_csv("canada_eats_dataset.csv", index=False)
+
+    print("\nSaved to csv")
+
+    return businesses_df
 
 
-
-    
+df = getYelpData()

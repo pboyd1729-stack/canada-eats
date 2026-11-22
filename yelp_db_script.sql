@@ -1,11 +1,17 @@
 --Ariana Hrlic
 --Database Creation Script
+
 -- PART 1 Create Tables ------------------------------------------------------------
 
 DROP TABLE BUSINESS_CATEGORIES;
 DROP TABLE REVIEWS;
+DROP TABLE FAVOURITES;
 DROP TABLE CATEGORIES;
 DROP TABLE BUSINESSES;
+DROP TABLE USERS;
+
+
+-- PART 2: Create Tables ------------------------------------------------
 
 CREATE TABLE USERS
 (
@@ -14,58 +20,68 @@ CREATE TABLE USERS
     Email         VARCHAR2(200)
 );
 
+
 CREATE TABLE BUSINESSES
 (
-    Business_ID    VARCHAR2(100) NOT NULL,
-    Business_Name  VARCHAR2(200),
-    Address        VARCHAR2(300),
-    City           VARCHAR2(100),
-    State          VARCHAR2(100),
-    Postal_Code    VARCHAR2(20),
-    Stars          NUMBER(2,1),
-    Review_Count   INTEGER
+    Business_ID          VARCHAR2(100) NOT NULL,
+    Business_Name        VARCHAR2(200),
+    Address              VARCHAR2(300),
+    City                 VARCHAR2(100),
+    State                VARCHAR2(100),
+    Postal_Code          VARCHAR2(20),
+    Business_Sector      VARCHAR2(200),
+    Business_Subsector   VARCHAR2(200),
+    NAICS                VARCHAR2(20),
+    NAICS_Description    VARCHAR2(300),
+    Employees            VARCHAR2(50),
+    Status               VARCHAR2(50),
+    Latitude             NUMBER(10,6),
+    Longitude            NUMBER(10,6)
 );
 
 
 CREATE TABLE CATEGORIES
 (
-    Category_ID    INTEGER NOT NULL,
-    Category_Name  VARCHAR2(100) NOT NULL
+    Category_ID       INTEGER NOT NULL,
+    Category_Name     VARCHAR2(200) NOT NULL
 );
 
 
 CREATE TABLE BUSINESS_CATEGORIES
 (
-    Business_ID    VARCHAR2(100) NOT NULL,
-    Category_ID    INTEGER NOT NULL
+    Business_ID       VARCHAR2(100) NOT NULL,
+    Category_ID       INTEGER NOT NULL
 );
 
 
 CREATE TABLE REVIEWS
 (
-    User_ID        VARCHAR2(100) NOT NULL,
-    Review_ID      VARCHAR2(100) NOT NULL,
-    Business_ID    VARCHAR2(100) NOT NULL,
-    Review_Text    VARCHAR2(4000)
+    User_ID           VARCHAR2(100) NOT NULL,
+    Review_ID         VARCHAR2(100) NOT NULL,
+    Business_ID       VARCHAR2(100) NOT NULL,
+    Review_Text       VARCHAR2(4000)
 );
+
 
 CREATE TABLE FAVOURITES
 (
-    User_ID       VARCHAR2(100) NOT NULL,
-    Business_ID   VARCHAR2(100) NOT NULL
+    User_ID           VARCHAR2(100) NOT NULL,
+    Business_ID       VARCHAR2(100) NOT NULL
 );
 
--- PART 2 Create Sequences ---------------------------------------------------------
+
+-- PART 3: Create Sequences ---------------------------------------------
 
 CREATE SEQUENCE Category_ID_seq;
 CREATE SEQUENCE Review_ID_seq;
 
 
--- PART 3 Create Primary Keys ------------------------------------------------------
+-- PART 4: Create Primary Keys ------------------------------------------
 
 ALTER TABLE USERS
 ADD CONSTRAINT PK_USERS
 PRIMARY KEY (User_ID);
+
 
 ALTER TABLE BUSINESSES
 ADD CONSTRAINT PK_BUSINESSES
@@ -86,17 +102,13 @@ ALTER TABLE REVIEWS
 ADD CONSTRAINT PK_REVIEWS
 PRIMARY KEY (Review_ID);
 
+
 ALTER TABLE FAVOURITES
 ADD CONSTRAINT PK_FAVOURITES
-PRIMARY KEY (User_ID, Business_ID)
+PRIMARY KEY (User_ID, Business_ID);
 
 
--- PART 4 Create Foreign Keys ------------------------------------------------------
-
-ALTER TABLE FAVOURITES
-ADD CONSTRAINT FK_FAVOURITES_USER
-FOREIGN KEY (User_ID)
-REFERENCES USERS(User_ID);
+-- PART 5: Create Foreign Keys ------------------------------------------
 
 ALTER TABLE BUSINESS_CATEGORIES
 ADD CONSTRAINT FK_BC_BUSINESS
@@ -115,21 +127,24 @@ ADD CONSTRAINT FK_REVIEWS_BUSINESS
 FOREIGN KEY (Business_ID)
 REFERENCES BUSINESSES(Business_ID);
 
+
 ALTER TABLE REVIEWS
 ADD CONSTRAINT FK_REVIEWS_USER
 FOREIGN KEY (User_ID)
 REFERENCES USERS(User_ID);
+
+
+ALTER TABLE FAVOURITES
+ADD CONSTRAINT FK_FAVOURITES_USER
+FOREIGN KEY (User_ID)
+REFERENCES USERS(User_ID);
+
 
 ALTER TABLE FAVOURITES
 ADD CONSTRAINT FK_FAVOURITES_BUSINESS
 FOREIGN KEY (Business_ID)
 REFERENCES BUSINESSES(Business_ID);
 
--- PART 5 Additonal Constraints --------------------------------------------------------
-
 ALTER TABLE USERS
 ADD CONSTRAINT UQ_USERS_USERNAME
 UNIQUE (Username);
-
-
-
