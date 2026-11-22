@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 
-def getYelpData():
+def getStatsCanData():
 
     canadian_State_Codes = [
         "AB",
@@ -115,4 +115,4 @@ def getYelpData():
     return businesses_df
 
 
-df = getYelpData()
+df = getStatsCanData()
