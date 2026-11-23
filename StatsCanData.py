@@ -12,27 +12,16 @@ import sys
 def getStatsCanData():
 
     canadian_State_Codes = [
-        "AB",
-        "BC",
-        "MB",
-        "NB",
-        "NL",
-        "NS",
-        "NT",
-        "NU",
-        "ON",
-        "PE",
-        "QC",
-        "SK",
-        "YT",
+        "AB", "BC", "MB", "NB", "NL", "NS", "NT",
+        "NU", "ON", "PE", "QC", "SK", "YT",
     ]
 
     with open("./CST8319_DB/ODBus_v1.csv", "r", encoding="latin1") as file:
-
         df = pd.read_csv(file, dtype=str, low_memory=False)
 
     print("Total businesses:", len(df))
 
+    # Restaurant and food-service keywords
     keywords = [
         "restaurant",
         "fast food",
@@ -48,24 +37,103 @@ def getStatsCanData():
         "ice cream",
         "drinking place",
         "pub",
+        "bar",
+        "food service",
+        "food services",
+        "eating place",
     ]
 
-    food_df = df[
-        df["NAICS_descr"].str.contains("|".join(keywords), case=False, na=False)
-        | df["business_sector"].str.contains("|".join(keywords), case=False, na=False)
-        | df["business_subsector"].str.contains(
-            "|".join(keywords), case=False, na=False
-        )
-    ].copy()
+   
+    description_columns = [
+        "NAICS_descr",
+        "business_sector",
+        "business_subsector"
+    ]
 
+    descriptions = (
+        df[description_columns]
+        .fillna("")
+        .agg(" ".join, axis=1)
+    )
+
+   
+    food_mask = descriptions.str.contains(
+        "|".join(keywords),
+        case=False,
+        na=False,
+        regex=True
+    )
+
+    food_df = df[food_mask].copy()
+
+    
+    excluded_keywords = [
+        "car rental",
+        "vehicle rental",
+        "automobile rental",
+        "truck rental",
+        "grocery",
+        "supermarket",
+        "convenience store",
+        "food retail",
+        "retail store",
+        "retail trade",
+        "clothing store",
+        "department store",
+        "hardware store",
+        "furniture store",
+        "electronics store",
+        "gas station",
+        "liquor store",
+        "motor vehicle dealer",
+        "automotive",
+        "car dealership",
+        "repair shop",
+        "beauty salon",
+        "barber shop",
+        "shoe store",
+        "book store",
+        "pharmacy",
+        "shopping centre",
+    ]
+
+    exclude_mask = (
+        food_df["NAICS_descr"]
+        .fillna("")
+        .str.contains(
+            "|".join(excluded_keywords),
+            case=False,
+            na=False,
+            regex=True
+        )
+        |
+        food_df["business_sector"]
+        .fillna("")
+        .str.contains(
+            "|".join(excluded_keywords),
+            case=False,
+            na=False,
+            regex=True
+        )
+        |
+        food_df["business_subsector"]
+        .fillna("")
+        .str.contains(
+            "|".join(excluded_keywords),
+            case=False,
+            na=False,
+            regex=True
+        )
+    )
+
+    food_df = food_df[~exclude_mask]
+
+   
     food_df = food_df[
-        ~food_df["NAICS_descr"].str.contains(
-            "grocery|supermarket|convenience store|food retail", case=False, na=False
-        )
+        food_df["prov_terr"].isin(canadian_State_Codes)
     ]
 
-    food_df = food_df[food_df["prov_terr"].isin(canadian_State_Codes)]
-
+   
     businesses_df = food_df[
         [
             "business_id_no",
@@ -85,6 +153,7 @@ def getStatsCanData():
         ]
     ].copy()
 
+  
     businesses_df.columns = [
         "Business_ID",
         "Business_Name",
@@ -107,10 +176,10 @@ def getStatsCanData():
     print("\nBusiness DataFrame:")
     print(businesses_df.head(20).to_string(index=False))
 
-    # Export one CSV file
-    businesses_df.to_csv("canada_eats_dataset.csv", index=False)
+    # Export CSV
+    businesses_df.to_csv("canada_eats_dataset2.csv", index=False)
 
-    print("\nSaved to csv")
+    print("\nSaved to canada_eats_dataset.csv")
 
     return businesses_df
 
