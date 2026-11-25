@@ -12,6 +12,20 @@ Insert into STATS_DB.BUSINESSES (BUSINESS_ID,BUSINESS_NAME,ADDRESS,CITY,STATE,PO
 Insert into STATS_DB.BUSINESSES (BUSINESS_ID,BUSINESS_NAME,ADDRESS,CITY,STATE,POSTAL_CODE,BUSINESS_SECTOR,BUSINESS_SUBSECTOR,NAICS,NAICS_DESCRIPTION,EMPLOYEES,STATUS,LATITUDE,LONGITUDE,CATEGORY_ID) values ('1664','Mucho Burrito',' 320 Harwood','Ajax','ON','L1S2J1','Mexican Food','..','72','Limited-service eating places','..','..',43.84434,-79.01906,null);
 Insert into STATS_DB.BUSINESSES (BUSINESS_ID,BUSINESS_NAME,ADDRESS,CITY,STATE,POSTAL_CODE,BUSINESS_SECTOR,BUSINESS_SUBSECTOR,NAICS,NAICS_DESCRIPTION,EMPLOYEES,STATUS,LATITUDE,LONGITUDE,CATEGORY_ID) values ('289837','Myrtle''s Kitchen',' 37 Station','Ajax','ON','L1S1S2','Jamaican Cuisine.','..','72','Full-service restaurants','..','..',43.85076,-79.02231,null);
 
+---inserts for Categories table----
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (202,'Limited-service eating places','72','Burger Shop.','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (203,'Drinking places (alcoholic beverages)','72','Bar And Grill With Lounge.','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (204,'Limited-service eating places','72','Limited Service Restaurant: Fast Food.','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (205,'Limited-service eating places','72','Breakfast And Brunch. Bakery, Eatery And Catering.','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (206,'Limited-service eating places','72','Fast Food, Fish And Chips','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (207,'Limited-service eating places','72','Caribbean Restaurant.','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (208,'Limited-service eating places','72','Limited Service Restaurant: Chinese Cuisine','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (209,'Limited-service eating places','72','Smoothie And Juice Store','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (210,'Limited-service eating places','72','Cafe And Take Out Food.','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (211,'Limited-service eating places','72','Coffee Shop','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (212,'Full-service restaurants','72','Specializing In Canadian And Caribbean Cuisine. Lounge, Catering And Events.','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (213,'Limited-service eating places','72','Afghan Authentic Cuisine','..');
+Insert into STATS_DB.CATEGORIES (CATEGORY_ID,CATEGORY_NAME,NAICS,BUSINESS_SECTOR,BUSINESS_SUBSECTOR) values (214,'Limited-service eating places','72','Fish And Chips In-Dining And Take-Out Restaurant','..');
 
 
 ---inserts into BSCateogires, table for results that had more than one entry, ---
