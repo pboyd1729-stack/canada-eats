@@ -1,3 +1,7 @@
+--Ariana Hrlic--
+--Sample insert values to a few tables ---
+
+
 ---inserts into  businesses table------
 Insert into STATS_DB.BUSINESSES (BUSINESS_ID,BUSINESS_NAME,ADDRESS,CITY,STATE,POSTAL_CODE,BUSINESS_SECTOR,BUSINESS_SUBSECTOR,NAICS,NAICS_DESCRIPTION,EMPLOYEES,STATUS,LATITUDE,LONGITUDE,CATEGORY_ID) values ('1268','Michael''s Eatery',' 44 Commercial','Ajax','ON','L1S2H5','Breakfast Place.','..','72','Full-service restaurants','..','..',43.85078,-79.02413,null);
 Insert into STATS_DB.BUSINESSES (BUSINESS_ID,BUSINESS_NAME,ADDRESS,CITY,STATE,POSTAL_CODE,BUSINESS_SECTOR,BUSINESS_SUBSECTOR,NAICS,NAICS_DESCRIPTION,EMPLOYEES,STATUS,LATITUDE,LONGITUDE,CATEGORY_ID) values ('1058','Ministry Of Children & Youth Services',' 235 Bayly','Ajax','ON','L1S3K3','Provincial Admin For Youth Justice Services.','..','91','Other provincial and territorial public administration','..','..',43.84146,-79.02638,null);
@@ -23,3 +27,19 @@ Insert into STATS_DB.BUSINESS_CATEGORIES (BUSINESS_ID,CATEGORY_ID) values ('1031
 Insert into STATS_DB.BUSINESS_CATEGORIES (BUSINESS_ID,CATEGORY_ID) values ('1032',52);
 Insert into STATS_DB.BUSINESS_CATEGORIES (BUSINESS_ID,CATEGORY_ID) values ('1036',151);
 Insert into STATS_DB.BUSINESS_CATEGORIES (BUSINESS_ID,CATEGORY_ID) values ('1037',56);
+
+
+
+---inserts into users -------------
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U001', 'john_doe', 'john.doe@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U002', 'jane_smith', 'jane.smith@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U003', 'mike_jones', 'mike.jones@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U004', 'sarah_williams', 'sarah.williams@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U005', 'david_brown', 'david.brown@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U006', 'emma_davis', 'emma.davis@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U007', 'alex_taylor', 'alex.taylor@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U008', 'olivia_martin', 'olivia.martin@example.com');
+INSERT INTO USERS (User_ID, Username, Email) VALUES ('U009', 'chris_anderson', 'chris.anderson@example.com');
+INSERT INTO USERS (User_ID, Username, Email)VALUES ('U010', 'lisa_thompson', 'lisa.thompson@example.com');
+
+
