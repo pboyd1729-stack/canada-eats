@@ -1,44 +1,161 @@
+
 <!DOCTYPE html>
-<html lang=""en">
+<html lang="en">
 <head>
-    <meta charset = "UTF-8">
-    <meta name = "viewpoint"
-    content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Canada Eats</title>
-    <link rel=""stylesheet" href=""style.css">
-    <script src=""script.js" defer>
+    <link rel="stylesheet" href="css/style.css">
+    <script
+        src="js/script.js" defer>
     </script>
 </head>
 <body>
+
     <header>
-        <h1>CANADA EATS</h1>
+        <h1> Canada Eats</h1>
+
         <nav>
             <a href="index.html">Home</a>
-            <a href="#">Restaurants</a>
-            <a href="#">favourited</a>
-            <a href="#">Login</a>
+            <a href="#restaurants">Restaurants</a>
+            <a href="#about">About</a>
+            <a href="#favourites">Favourites</a>
+            <a href="#account">Login</a>
         </nav>
     </header>
 
     <main>
-        <Section class="hero">
-            <h2>Discover Your Favourite Restaurant</h2>
-            <p>Explore restaurant across Canada!</p>
+        <section class="hero">
+            <h2>Discover Your Next Favourite Restaurant</h2>
+            <p>Explore amazing places to eat across Canada!</p>
 
-            <from id="serachForm">
-                <input  type="text" id="searchInput" placeholder="Serach by name or city">
+            <form id="searchForm">
+                <input type="text" id="searchInput"
+                       placeholder="Search by restaurant, city or cuisine">
                 <button type="submit">Search</button>
-            </from>
-        </Section>
-        <selection class="restaurants">
-            <h2>Explore Restaurant</h2>
-            <div id="restaurantList"></div>
-        </selection>
+            </form>
+        </section>
+
+        <section class="filter-section">
+            <h2>Find Your Perfect Restaurant</h2>
+
+            <select id="cuisineFilter" aria-label="Cuisine">
+                <option value="">All Cuisines</option>
+                <option value="Canadian">Canadian</option>
+                <option value="Indian">Indian</option>
+                <option value="Italian">Italian</option>
+                <option value="Japanese">Japanese</option>
+            </select>
+
+            <select id="cityFilter" aria-label="City">
+                <option value="">All Cities</option>
+                <option value="Ottawa">Ottawa</option>
+                <option value="Toronto">Toronto</option>
+                <option value="Montreal">Montreal</option>
+            </select>
+
+            <select id="priceFilter" aria-label="Price">
+                <option value="">Any Price</option>
+                <option value="$">$</option>
+                <option value="$$">$$</option>
+                <option value="$$$">$$$</option>
+            </select>
+
+            <select id="ratingFilter" aria-label="Minimum rating">
+                <option value="0">Any Rating</option>
+                <option value="4">4+ Stars</option>
+                <option value="4.5">4.5+ Stars</option>
+            </select>
+        </section>
+
+        <section class="restaurants" id="restaurants">
+            <h2>Explore Restaurants</h2>
+            <p class="section-note">Sample listings for our prototype</p>
+
+            <div id="restaurantList">
+
+                <article class="restaurant-card"
+                         data-name="Maple Bistro"
+                         data-city="Ottawa"
+                         data-cuisine="Canadian"
+                         data-price="$$"
+                         data-rating="4.5">
+                    <div class="food-icon"></div>
+                    <h3>Maple Bistro</h3>
+                    <p> Ottawa, Ontario</p>
+                    <p>Canadian Cuisine</p>
+                    <p>4.5 | $$</p>
+                    <button class="favourite-btn" type="button">
+                        ♡ Favourite
+                    </button>
+                </article>
+
+                <article class="restaurant-card"
+                         data-name="Spice Garden"
+                         data-city="Toronto"
+                         data-cuisine="Indian"
+                         data-price="$"
+                         data-rating="4.7">
+                    <div class="food-icon">🍛</div>
+                    <h3>Spice Garden</h3>
+                    <p>Toronto, Ontario</p>
+                    <p>Indian Cuisine</p>
+                    <p>4.7 | $</p>
+                    <button class="favourite-btn" type="button">
+                        ♡ Favourite
+                    </button>
+                </article>
+
+                <article class="restaurant-card"
+                         data-name="Pasta House"
+                         data-city="Montreal"
+                         data-cuisine="Italian"
+                         data-price="$$"
+                         data-rating="4.3">
+                    <div class="food-icon">🍝</div>
+                    <h3>Pasta House</h3>
+                    <p>Montreal, Quebec</p>
+                    <p>Italian Cuisine</p>
+                    <p>4.3 | $$</p>
+                    <button class="favourite-btn" type="button">
+                        ♡ Favourite
+                    </button>
+                </article>
+
+            </div>
+
+            <p id="noResults" hidden>No matching restaurants found.</p>
+        </section>
+
+        <section class="info-section" id="about">
+            <h2>Why Canada Eats?</h2>
+            <p>
+                Canada Eats helps users discover restaurants,
+                explore different cuisines, compare ratings,
+                and find places that match their preferences.
+            </p>
+        </section>
+
+        <section class="info-section" id="favourites">
+            <h2>Save Your Favourites</h2>
+            <p>
+                Registered users will be able to save restaurants
+                and access them from their personal accounts.
+            </p>
+        </section>
+
+        <section class="info-section" id="account">
+            <h2>Join Canada Eats</h2>
+            <p>
+                Create an account to save favourites and
+                share restaurant ratings and reviews.
+            </p>
+        </section>
     </main>
 
     <footer>
         <p>Canada Eats 2026 | CST8319 Project</p>
     </footer>
-</body>
 
+</body>
 </html>
