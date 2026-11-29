@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Favourites - Canada Eats</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="favourites.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>CANADA EATS</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="favourites.html">Favourites</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h2>My Favourite Restaurants</h2>
+            <p>Keep track of the restaurants you love!</p>
+        </section>
+
+        <section class="restaurants">
+            <h2>Saved Restaurants</h2>
+
+            <p id="favouritesCount"></p>
+
+            <div id="favouritesList"></div>
+
+            <p id="emptyFavourites" hidden>
+                You haven't saved any restaurants yet.
+                Visit the Restaurants page to find some!
+            </p>
+
+            <a href="restaurants.html"
+               class="browse-button">
+                Browse Restaurants
+            </a>
+        </section>
+    </main>
+
+    <footer>
+        <p>Canada Eats 2026 | CST8319 Project</p>
+    </footer>
+</body>
+</html>
