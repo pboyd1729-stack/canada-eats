@@ -5,7 +5,7 @@ const loginMessage = document.getElementById("loginMessage");
 loginForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
 
     loginMessage.className = "";
