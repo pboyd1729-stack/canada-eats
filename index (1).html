@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang=""en">
+<head>
+    <meta charset = "UTF-8">
+    <meta name = "viewpoint"
+    content="width=device-width, initial-scale=1.0">
+    <title>Canada Eats</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer>
+    </script>
+</head>
+<body>
+    <header>
+        <h1>CANADA EATS</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="favourites.html">Favourites</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <Section class="hero">
+            <h2>Discover Your Favourite Restaurant</h2>
+            <p>Explore restaurant across Canada!</p>
+
+            <form id="searchForm" action="restaurants.html" method="GET">
+    <input
+        type="search"
+        id="searchInput"
+        name="search"
+        placeholder="Search restaurants by name or city..."
+        required
+    >
+    <button type="submit">Search</button>
+</form>
+        </Section>
+        <selection class="restaurants">
+            <h2>Explore Restaurant</h2>
+            <div id="restaurantList"></div>
+        </selection>
+    </main>
+
+    <footer>
+        <p>Canada Eats 2026 | CST8319 Project</p>
+    </footer>
+</body>
+
+</html>

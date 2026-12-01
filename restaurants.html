@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurants - Canada Eats</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="restaurants.js" defer></script>
+</head>
+<body>
+
+<header>
+    <h1>CANADA EATS</h1>
+    <nav>
+            <a href="index.html">Home</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="favourites.html">Favourites</a>
+            <a href="login.html">Login</a>
+        </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <h2>Explore Restaurants</h2>
+        <p>Find your next favourite place to eat!</p>
+    </section>
+    
+    <section class="filter-section">
+        <h2>Find a Restaurant</h2>
+
+        <form id="restaurantSearch">
+            <div class="filters">
+
+                <input type="search" id="searchName"
+                       placeholder="Restaurant name or city"
+                       aria-label="Restaurant name or city">
+
+               
+
+<select id="provinceFilter">
+    <option value="">All Provinces and Territories</option>
+    <option value="AB">Alberta</option>
+    <option value="BC">British Columbia</option>
+    <option value="NT">Northwest Territories</option>
+    <option value="ON">Ontario</option>
+</select>
+                <select id="cityFilter">
+                    <option value="">All Cities</option>
+                </select>
+
+                <select id="cuisineFilter">
+                    <option value="">All Restaurant Types</option>
+                </select>
+
+                <select id="priceFilter">
+                    <option value="">Any Price</option>
+                    <option value="1">$</option>
+                    <option value="2">$$</option>
+                    <option value="3">$$$</option>
+                    <option value="4">$$$$</option>
+                </select>
+
+                <select id="ratingFilter">
+                    <option value="">Any Rating</option>
+                    <option value="3">3+ Stars</option>
+                    <option value="4">4+ Stars</option>
+                    <option value="4.5">4.5+ Stars</option>
+                </select>
+
+            </div>
+
+            <div class="filter-buttons">
+                <button type="submit">Search Restaurants</button>
+                <button type="button" id="clearFilters">
+                    Clear Filters
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="restaurants">
+        <h2>Restaurant Results</h2>
+        <p id="resultsCount" aria-live="polite"></p>
+        <div id="restaurantList"></div>
+    </section>
+</main>
+
+<footer>
+    <p>Canada Eats 2026 | CST8319 Project</p>
+</footer>
+
+</body>
+</html>
