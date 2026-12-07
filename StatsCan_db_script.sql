@@ -9,6 +9,7 @@ DROP TABLE FAVOURITES;
 DROP TABLE CATEGORIES;
 DROP TABLE BUSINESSES;
 DROP TABLE USERS;
+DROP TABLE ROELS;
 
 
 -- PART 2: Create Tables ------------------------------------------------
@@ -17,9 +18,20 @@ CREATE TABLE USERS
 (
     User_ID       VARCHAR2(100) NOT NULL,
     Username      VARCHAR2(100) NOT NULL,
-    Email         VARCHAR2(200)
+    Email         VARCHAR2(200),
+    Password      VARCHAR2(255),
+    Role_ID       NUMBER
 );
 
+CREATE TABLE ROLES
+(
+    Role_ID       NUMBER NOT NULL,
+    Role_Name     VARCHAR2(100) NOT NULL,
+    Description   VARCHAR2(300),
+
+    CONSTRAINT PK_ROLES PRIMARY KEY (Role_ID),
+    CONSTRAINT UQ_ROLES_NAME UNIQUE (Role_Name)
+);
 
 CREATE TABLE BUSINESSES
 (
@@ -75,6 +87,9 @@ CREATE TABLE FAVOURITES
 CREATE SEQUENCE Category_ID_seq;
 CREATE SEQUENCE Review_ID_seq;
 
+CREATE SEQUENCE Role_ID_seq
+START WITH 1
+INCREMENT BY 1;
 
 -- PART 4: Create Primary Keys ------------------------------------------
 
@@ -148,6 +163,11 @@ REFERENCES BUSINESSES(Business_ID);
 ALTER TABLE USERS
 ADD CONSTRAINT UQ_USERS_USERNAME
 UNIQUE (Username);
+
+ALTER TABLE USERS
+ADD CONSTRAINT FK_USERS_ROLE
+FOREIGN KEY (Role_ID)
+REFERENCES ROLES(Role_ID);
 
 -- PART 6: Alters to Tables  ------------------------------------------
 
