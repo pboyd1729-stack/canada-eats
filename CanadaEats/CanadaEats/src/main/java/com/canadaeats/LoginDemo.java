@@ -1,9 +1,11 @@
 package com.canadaeats;
 
+import java.sql.SQLException;
 import java.util.Scanner;
 
 /**
- * Console test of the login. Run with right click > Run File.
+ * Console test of the login against the Oracle database.
+ * Run with right click > Run File.
  *
  * @author Philip Boyd
  */
@@ -20,12 +22,17 @@ public class LoginDemo {
             System.out.print("Password: ");
             String password = in.nextLine();
 
-            User user = loginService.login(username, password);
-            if (user != null) {
-                System.out.println("Welcome, " + user.getUsername() + " (" + user.getRole() + ")");
+            try {
+                User user = loginService.login(username, password);
+                if (user != null) {
+                    System.out.println("Welcome, " + user.getUsername() + " (" + user.getRole() + ")");
+                    return;
+                }
+                System.out.println("Invalid username or password.");
+            } catch (SQLException e) {
+                System.out.println("Could not connect to the database: " + e.getMessage());
                 return;
             }
-            System.out.println("Invalid username or password.");
         }
         System.out.println("Too many failed attempts.");
     }

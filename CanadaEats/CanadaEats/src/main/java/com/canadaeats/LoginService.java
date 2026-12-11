@@ -1,29 +1,36 @@
 package com.canadaeats;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.sql.SQLException;
 
 /**
- * Checks a username and password against the list of users.
+ * Checks a username and password against the USERS table.
  *
  * @author Philip Boyd
  */
 public class LoginService {
 
-    private final Map<String, User> users = new HashMap<>();
+    private final UserDAO userDAO;
 
     public LoginService() {
-        // Hardcoded test users until the database is connected
-        users.put("admin", new User("admin", "admin123", "ADMIN"));
-        users.put("jsmith", new User("jsmith", "password123", "USER"));
+        this(new UserDAO());
+    }
+
+    /**
+     * Lets a test pass in its own UserDAO.
+     */
+    public LoginService(UserDAO userDAO) {
+        this.userDAO = userDAO;
     }
 
     /**
      * Returns the user if the username and password match, otherwise null.
      */
-    public User login(String username, String password) {
-        User user = users.get(username);
-        if (user != null && user.getPassword().equals(password)) {
+    public User login(String username, String password) throws SQLException {
+        if (username == null || username.isBlank() || password == null || password.isEmpty()) {
+            return null;
+        }
+        User user = userDAO.findByUsername(username.trim());
+        if (user != null && password.equals(user.getPassword())) {
             return user;
         }
         return null;
