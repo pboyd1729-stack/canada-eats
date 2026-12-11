@@ -10,4 +10,12 @@
         <maven.compiler.release>27</maven.compiler.release>
         <exec.mainClass>CanadaEats</exec.mainClass>
     </properties>
+        <dependencies>
+        <!-- Oracle JDBC driver for the STATS_DB database -->
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc11</artifactId>
+            <version>23.8.0.25.04</version>
+        </dependency>
+    </dependencies>
 </project>
