@@ -3,11 +3,13 @@ package com.canadaeats;
 import java.sql.SQLException;
 
 /**
- * Checks a username and password against the USERS table.
+ * Checks logins and creates new accounts using the USERS table.
  *
  * @author Philip Boyd
  */
 public class LoginService {
+
+    private static final int MIN_PASSWORD_LENGTH = 6;
 
     private final UserDAO userDAO;
 
@@ -34,5 +36,33 @@ public class LoginService {
             return user;
         }
         return null;
+    }
+
+    /**
+     * Creates a new account and returns it.
+     * Throws IllegalArgumentException with a message the user can read
+     * if something they typed is not accepted.
+     */
+    public User register(String username, String email, String password) throws SQLException {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required.");
+        }
+        if (email == null || !email.contains("@")) {
+            throw new IllegalArgumentException("Please enter a valid email address.");
+        }
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+        }
+
+        String cleanUsername = username.trim();
+        String cleanEmail = email.trim();
+
+        if (userDAO.findByUsername(cleanUsername) != null) {
+            throw new IllegalArgumentException("That username is already taken.");
+        }
+
+        userDAO.createUser(cleanUsername, cleanEmail, password);
+        return userDAO.findByUsername(cleanUsername);
     }
 }
