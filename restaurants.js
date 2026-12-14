@@ -1,5 +1,6 @@
-/*I added this as an example.*/
-const restaurants = [
+/*I added this as an example.
+const restaurants =
+[
     {
         id: "sample-1",
         name: "Sample Indian Restaurant",
@@ -30,7 +31,10 @@ const restaurants = [
         rating: null,
         address: "Address unavailable"
     }
-];
+]; */
+
+const API_BASE = "/api";
+const PAGE_SIZE = 30;
 
 const form = document.getElementById("restaurantSearch");
 const list = document.getElementById("restaurantList");
@@ -42,267 +46,499 @@ const city = document.getElementById("cityFilter");
 const cuisine = document.getElementById("cuisineFilter");
 const price = document.getElementById("priceFilter");
 const rating = document.getElementById("ratingFilter");
+const clearButton = document.getElementById("clearFilters");
 
-const favouritesKey = "canadaEatsFavourites";
+let statusMessage = document.getElementById("requestStatus");
 
-// Favourite Storage
-
-function getFavourites() {
-    try {
-        const saved = localStorage.getItem(favouritesKey);
-        const favourites = saved ? JSON.parse(saved) : [];
-
-        return Array.isArray(favourites) ? favourites : [];
-    } catch (error) {
-        return [];
-    }
+if (!statusMessage) {
+    statusMessage = document.createElement("p");
+    statusMessage.id = "requestStatus";
+    statusMessage.setAttribute("role", "status");
+    statusMessage.setAttribute("aria-live", "polite");
+    list.before(statusMessage);
 }
 
-function saveFavourites(favourites) {
-    localStorage.setItem(
-        favouritesKey,
-        JSON.stringify(favourites)
-    );
-}
+let currentPage = 1;
+let pendingRequest = null;
 
-function isFavourite(id) {
-    return getFavourites().some(
-        restaurant => String(restaurant.id) === String(id)
-    );
-}
+const provinceNames = {
+    AB: "Alberta",
+    BC: "British Columbia",
+    MB: "Manitoba",
+    NB: "New Brunswick",
+    NL: "Newfoundland and Labrador",
+    NS: "Nova Scotia",
+    NT: "Northwest Territories",
+    NU: "Nunavut",
+    ON: "Ontario",
+    PE: "Prince Edward Island",
+    QC: "Quebec",
+    SK: "Saskatchewan",
+    YT: "Yukon"
+};
 
-function toggleFavourite(restaurant) {
-    const favourites = getFavourites();
+// API Requests
 
-    const exists = favourites.some(
-        item => String(item.id) === String(restaurant.id)
-    );
+async function getJSON(path, signal) {
+    const response = await fetch(API_BASE + path, {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal
+    });
 
-    if (exists) {
-        const updated = favourites.filter(
-            item => String(item.id) !== String(restaurant.id)
+    if (!response.ok) {
+        throw new Error(
+            "Unable to load database results (HTTP " +
+            response.status + ")."
         );
+    }
 
-        saveFavourites(updated);
-    } else {
-        favourites.push(restaurant);
-        saveFavourites(favourites);
+    return response.json();
+}
+
+function showStatus(message, isError = false) {
+    statusMessage.textContent = message;
+    statusMessage.className = isError ? "error-message" : "";
+}
+
+// Filter Menus
+
+function fillOptions(select, values, emptyLabel, labels = {}) {
+    const previous = select.value;
+
+    select.replaceChildren(new Option(emptyLabel, ""));
+
+    for (const value of [...new Set(values)].sort()) {
+        if (
+            typeof value === "string" &&
+            value.trim() &&
+            value !== ".."
+        ) {
+            select.add(
+                new Option(labels[value] || value, value)
+            );
+        }
+    }
+
+    if (values.includes(previous)) {
+        select.value = previous;
     }
 }
 
-// Filter Options
+async function loadCities() {
+    const params = new URLSearchParams();
 
-function addOption(select, value) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    select.appendChild(option);
+    if (province.value) {
+        params.set("province", province.value);
+    }
+
+    const cities = await getJSON(
+        "/cities?" + params.toString()
+    );
+
+    fillOptions(city, cities, "All Cities");
 }
 
-function updateOptions() {
-    const selectedCity = city.value;
+async function loadFilterOptions() {
+    const [provinces, restaurantTypes] = await Promise.all([
+        getJSON("/provinces"),
+        getJSON("/types")
+    ]);
 
-    city.length = 1;
+    fillOptions(
+        province,
+        provinces,
+        "All Provinces and Territories",
+        provinceNames
+    );
 
-    const cities = restaurants
-        .filter(restaurant =>
-            !province.value ||
-            restaurant.province === province.value
-        )
-        .map(restaurant => restaurant.city);
+    fillOptions(
+        cuisine,
+        restaurantTypes,
+        "All Restaurant Types"
+    );
 
-    [...new Set(cities)]
-        .sort()
-        .forEach(value => addOption(city, value));
+    await loadCities();
+}
 
-    if (cities.includes(selectedCity)) {
-        city.value = selectedCity;
+// Price and Rating Filters
+
+for (const select of [price, rating]) {
+    if (select) {
+        select.value = "";
+        select.disabled = true;
+        select.title = "Not available in the current database";
     }
 }
 
 // Restaurant Cards
 
+function textElement(tag, content, className = "") {
+    const element = document.createElement(tag);
+    element.textContent = content;
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
 function createCard(restaurant) {
     const card = document.createElement("article");
     card.className = "restaurant-card";
 
-    const title = document.createElement("h3");
-    title.textContent = restaurant.name;
+    const title = textElement(
+        "h3",
+        restaurant.name || "Unnamed Restaurant"
+    );
 
-    const location = document.createElement("p");
-    location.textContent =
-        restaurant.city + ", " + restaurant.province;
+    const location = [
+        restaurant.city,
+        restaurant.province
+    ]
+        .filter(value => value && value !== "..")
+        .join(", ");
 
-    const type = document.createElement("p");
-    type.textContent = "Type: " + restaurant.cuisine;
+    card.append(title);
 
-    const stars = document.createElement("p");
-    stars.textContent =
-        "Rating: " + (restaurant.rating ?? "Not available");
+    card.append(
+        textElement(
+            "p",
+            location || "Location unavailable"
+        )
+    );
 
-    const cost = document.createElement("p");
-    cost.textContent = "Price: " +
-        (restaurant.price
-            ? "$".repeat(restaurant.price)
-            : "Not available");
-
-    const details = document.createElement("details");
-
-    const summary = document.createElement("summary");
-    summary.textContent = "View Details";
-
-    const address = document.createElement("p");
-    address.textContent =
-        "Address: " + restaurant.address;
-
-    details.append(summary, address);
-
-    const favouriteButton = document.createElement("button");
-    favouriteButton.className = "favourite-button";
-
-    function updateFavouriteButton() {
-        const saved = isFavourite(restaurant.id);
-
-        favouriteButton.textContent = saved
-            ? "♥ Saved to Favourites"
-            : "♡ Add to Favourites";
-
-        favouriteButton.classList.toggle("saved", saved);
-        favouriteButton.setAttribute(
-            "aria-pressed",
-            String(saved)
+    if (
+        restaurant.address &&
+        restaurant.address !== ".."
+    ) {
+        card.append(
+            textElement(
+                "p",
+                "Address: " + restaurant.address
+            )
         );
     }
 
-    favouriteButton.addEventListener("click", () => {
-        toggleFavourite(restaurant);
-        updateFavouriteButton();
+    if (
+        restaurant.type &&
+        restaurant.type !== ".."
+    ) {
+        card.append(
+            textElement(
+                "p",
+                "Type: " + restaurant.type
+            )
+        );
+    }
+
+    if (
+        restaurant.businessSector &&
+        restaurant.businessSector !== ".."
+    ) {
+        card.append(
+            textElement(
+                "p",
+                "Description: " + restaurant.businessSector
+            )
+        );
+    }
+
+    // Restaurant Details and Reviews
+
+    const details = document.createElement("details");
+
+    const summary = textElement(
+        "summary",
+        "View Details and Reviews"
+    );
+
+    details.append(summary);
+
+    const detailsContent = document.createElement("div");
+
+    if (
+        restaurant.postalCode &&
+        restaurant.postalCode !== ".."
+    ) {
+        detailsContent.append(
+            textElement(
+                "p",
+                "Postal Code: " + restaurant.postalCode
+            )
+        );
+    }
+
+    if (
+        restaurant.businessSubsector &&
+        restaurant.businessSubsector !== ".."
+    ) {
+        detailsContent.append(
+            textElement(
+                "p",
+                "Subsector: " + restaurant.businessSubsector
+            )
+        );
+    }
+
+    detailsContent.append(
+        textElement("h4", "Customer Reviews")
+    );
+
+    const reviewList = document.createElement("div");
+
+    detailsContent.append(reviewList);
+    details.append(detailsContent);
+
+    let reviewsLoaded = false;
+
+    details.addEventListener("toggle", async () => {
+        if (!details.open || reviewsLoaded) {
+            return;
+        }
+
+        reviewsLoaded = true;
+        reviewList.textContent = "Loading reviews...";
+
+        try {
+            const reviews = await getJSON(
+                "/reviews?businessId=" +
+                encodeURIComponent(restaurant.id)
+            );
+
+            reviewList.replaceChildren();
+
+            if (reviews.length === 0) {
+                reviewList.append(
+                    textElement("p", "No reviews yet.")
+                );
+            } else {
+                reviews.forEach(review => {
+                    const reviewCard =
+                        document.createElement("div");
+
+                    reviewCard.className = "review-card";
+
+                    const username = textElement(
+                        "strong",
+                        review.username || "User"
+                    );
+
+                    const reviewText = textElement(
+                        "p",
+                        review.text || ""
+                    );
+
+                    reviewCard.append(username, reviewText);
+                    reviewList.append(reviewCard);
+                });
+            }
+        } catch (error) {
+            reviewList.textContent =
+                "Unable to load reviews: " + error.message;
+
+            reviewsLoaded = false;
+        }
     });
 
-    updateFavouriteButton();
+    card.append(details);
 
-    card.append(
-        title,
-        location,
-        type,
-        stars,
-        cost,
-        details,
-        favouriteButton
-    );
+    // Favourites
+
+    const loginLink = document.createElement("a");
+    loginLink.href = "login.html";
+    loginLink.className = "browse-button";
+    loginLink.textContent =
+        "Log in to save to Favourites";
+
+    card.append(loginLink);
 
     return card;
 }
 
-// Display Restaurants
+// Restaurant Results
 
-function displayRestaurants(results) {
-    list.replaceChildren();
+const pagination = document.createElement("div");
+pagination.className = "filter-buttons";
+list.after(pagination);
 
-    count.textContent =
-        results.length + " restaurant(s) found (sample data)";
+function drawPagination(resultCount) {
+    pagination.replaceChildren();
 
-    if (results.length === 0) {
-        const message = document.createElement("p");
-        message.textContent = "No matching restaurants found.";
-        list.appendChild(message);
-        return;
+    if (currentPage > 1) {
+        const previousButton =
+            document.createElement("button");
+
+        previousButton.type = "button";
+        previousButton.textContent = "Previous Page";
+
+        previousButton.addEventListener("click", () => {
+            currentPage--;
+            loadRestaurants();
+        });
+
+        pagination.append(previousButton);
     }
 
-    results.forEach(restaurant => {
-        list.appendChild(createCard(restaurant));
-    });
+    if (resultCount === PAGE_SIZE) {
+        const nextButton =
+            document.createElement("button");
+
+        nextButton.type = "button";
+        nextButton.textContent = "Next Page";
+
+        nextButton.addEventListener("click", () => {
+            currentPage++;
+            loadRestaurants();
+        });
+
+        pagination.append(nextButton);
+    }
 }
 
-// Search and Filters
+async function loadRestaurants() {
+    if (pendingRequest) {
+        pendingRequest.abort();
+    }
 
-function filterRestaurants() {
-    const keyword = search.value.toLowerCase().trim();
+    pendingRequest = new AbortController();
 
-    const results = restaurants.filter(restaurant => {
-        const matchesSearch =
-            restaurant.name.toLowerCase().includes(keyword) ||
-            restaurant.city.toLowerCase().includes(keyword);
+    const signal = pendingRequest.signal;
 
-        const matchesProvince =
-            !province.value ||
-            restaurant.province === province.value;
+    const params = new URLSearchParams();
 
-        const matchesCity =
-            !city.value ||
-            restaurant.city === city.value;
+    if (search.value.trim()) {
+        params.set("search", search.value.trim());
+    }
 
-        const matchesCuisine =
-            !cuisine.value ||
-            restaurant.cuisine === cuisine.value;
+    if (province.value) {
+        params.set("province", province.value);
+    }
 
-        const matchesPrice =
-            !price.value ||
-            restaurant.price === Number(price.value);
+    if (city.value) {
+        params.set("city", city.value);
+    }
 
-        const matchesRating =
-            !rating.value ||
-            (restaurant.rating !== null &&
-             restaurant.rating >= Number(rating.value));
+    if (cuisine.value) {
+        params.set("type", cuisine.value);
+    }
 
-        return (
-            matchesSearch &&
-            matchesProvince &&
-            matchesCity &&
-            matchesCuisine &&
-            matchesPrice &&
-            matchesRating
+    params.set("limit", String(PAGE_SIZE));
+    params.set("page", String(currentPage));
+
+    list.replaceChildren();
+    pagination.replaceChildren();
+    count.textContent = "";
+
+    showStatus("Loading restaurants from the database...");
+
+    try {
+        const restaurants = await getJSON(
+            "/restaurants?" + params.toString(),
+            signal
         );
-    });
 
-    displayRestaurants(results);
+        if (signal.aborted) {
+            return;
+        }
+
+        showStatus("");
+
+        count.textContent =
+            "Showing " + restaurants.length +
+            " restaurant(s) - Page " + currentPage;
+
+        if (restaurants.length === 0) {
+            list.append(
+                textElement(
+                    "p",
+                    "No matching restaurants found."
+                )
+            );
+        } else {
+            restaurants.forEach(restaurant => {
+                list.append(createCard(restaurant));
+            });
+        }
+
+        drawPagination(restaurants.length);
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            showStatus(
+                error.message +
+                " Make sure the Java backend and Oracle database are running.",
+                true
+            );
+        }
+    }
 }
 
-// Load Filter Menus
-
-const cuisines = [
-    ...new Set(restaurants.map(restaurant => restaurant.cuisine))
-];
-
-cuisines.sort().forEach(value => {
-    addOption(cuisine, value);
-});
-
-// Filter Events
-
-province.addEventListener("change", () => {
-    updateOptions();
-    filterRestaurants();
-});
-
-[city, cuisine, price, rating].forEach(select => {
-    select.addEventListener("change", filterRestaurants);
-});
+// Search and Filter Events
 
 form.addEventListener("submit", event => {
     event.preventDefault();
-    filterRestaurants();
+
+    currentPage = 1;
+    loadRestaurants();
+});
+
+province.addEventListener("change", async () => {
+    currentPage = 1;
+    city.value = "";
+
+    try {
+        await loadCities();
+        showStatus("");
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+
+    loadRestaurants();
+});
+
+[city, cuisine].forEach(select => {
+    select.addEventListener("change", () => {
+        currentPage = 1;
+        loadRestaurants();
+    });
 });
 
 // Clear Filters
 
-document.getElementById("clearFilters")
-    .addEventListener("click", () => {
-        form.reset();
-        updateOptions();
-        filterRestaurants();
-    });
+clearButton.addEventListener("click", async () => {
+    form.reset();
+    currentPage = 1;
 
+    try {
+        await loadCities();
+    } catch (error) {
+        showStatus(error.message, true);
+    }
 
-const urlParams = new URLSearchParams(window.location.search);
-const searchTerm = urlParams.get("search");
-
-if (searchTerm) {
-    search.value = searchTerm;
-}
-
+    loadRestaurants();
+});
 
 // Load Restaurants
 
-updateOptions();
-filterRestaurants();
+(async function initialize() {
+    const searchTerm = new URLSearchParams(
+        window.location.search
+    ).get("search");
+
+    if (searchTerm) {
+        search.value = searchTerm;
+    }
+
+    try {
+        await loadFilterOptions();
+    } catch (error) {
+        showStatus(
+            "Unable to load filter options: " + error.message,
+            true
+        );
+    }
+
+    await loadRestaurants();
+})();
