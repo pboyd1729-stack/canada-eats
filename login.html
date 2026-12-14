@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Canada Eats</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="login.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <h1>CANADA EATS</h1>
+
+    <nav>
+            <a href="index.html">Home</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="favourites.html">Favourites</a>
+            <a href="login.html">Login</a>
+            <a href="register.html">Register here</a>
+        </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <h2>Welcome Back!</h2>
+        <p>Log in to your Canada Eats account.</p>
+    </section>
+
+    <section class="auth-container">
+        <h2>Login</h2>
+
+        <form id="loginForm">
+
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+            <p id="loginMessage" role="status" aria-live="polite"></p>
+        </form>
+
+        <p>
+            Don't have an account?
+            <a href="register.html">Register here</a>
+        </p>
+    </section>
+</main>
+
+<footer>
+    <p>Canada Eats 2026 | CST8319 Project</p>
+</footer>
+
+</body>
+</html>
