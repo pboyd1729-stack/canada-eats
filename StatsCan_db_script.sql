@@ -9,7 +9,7 @@ DROP TABLE FAVOURITES;
 DROP TABLE CATEGORIES;
 DROP TABLE BUSINESSES;
 DROP TABLE USERS;
-DROP TABLE ROELS;
+DROP TABLE ROLES;
 
 
 -- PART 2: Create Tables ------------------------------------------------
