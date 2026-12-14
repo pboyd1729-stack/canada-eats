@@ -10,7 +10,9 @@ Quick Instructions to run database scripts (Oracle):
     4. In Sql developer or import through command line for Oracle, run the canada_eats_dataset2.csv generated from the python script at the time of the creation of this project.
 
 These scripts have all been run, and working as inteded, any issues when running the script may regard being in the wrong role, copy paste issues or as mentioned the drop statements if the tables dont exist. 
+
 Familairity with Oracle Database is helpful to navigate the set up.
+
 Oracle Version: 21c Enterprise Edition, SQL Developer
 
 
