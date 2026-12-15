@@ -31,13 +31,21 @@ public final class DatabaseConnection {
     /**
      * Returns a new connection. Close it with try-with-resources.
      */
-    public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(
-                SETTINGS.getProperty("db.url", DEFAULT_URL),
-                SETTINGS.getProperty("db.user", DEFAULT_USER),
-                SETTINGS.getProperty("db.password", DEFAULT_PASSWORD));
+    
+public static Connection getConnection() throws SQLException {
+
+    // Load Oracle JDBC driver
+    try {
+        Class.forName("oracle.jdbc.OracleDriver");
+    } catch (ClassNotFoundException e) {
+        throw new SQLException("Oracle JDBC driver not found.", e);
     }
 
+    return DriverManager.getConnection(
+            SETTINGS.getProperty("db.url", DEFAULT_URL),
+            SETTINGS.getProperty("db.user", DEFAULT_USER),
+            SETTINGS.getProperty("db.password", DEFAULT_PASSWORD));
+}
     private static Properties loadSettings() {
         Properties props = new Properties();
         try (InputStream in = DatabaseConnection.class.getResourceAsStream("/db.properties")) {
