@@ -8,6 +8,7 @@ Quick Instructions to run database scripts (Oracle):
     2. Connect to you created DB connection, using password,Run "StatsCan_db_script.sql" and remove the "DROP TABLE" statements if the tables do not exist to avoid errors.
     3. Run the StatsCan_Sample_inserts_.sql to get a quick snipet of the data to be used in the database.
     4. In Sql developer or import through command line for Oracle, run the canada_eats_dataset2.csv generated from the python script at the time of the creation of this project.
+    5. Run "StatsCan_insert_script.sql" to insert certain rows from the dataset into the correct tables.
 
 These scripts have all been run, and working as inteded, any issues when running the script may regard being in the wrong role, copy paste issues or as mentioned the drop statements if the tables dont exist. 
 
