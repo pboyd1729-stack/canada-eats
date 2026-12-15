@@ -1,10 +1,13 @@
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/CanadaEats.java
+/workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/AuthApi.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/DatabaseConnection.java
+/workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/FavouritesApi.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/LoginDemo.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/LoginService.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/RegisterDemo.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/RestaurantApi.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/Review.java
+/workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/ReviewApi.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/ReviewDAO.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/ReviewDemo.java
 /workspaces/canada-eats/CanadaEats/CanadaEats/src/main/java/com/canadaeats/ReviewService.java

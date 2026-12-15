@@ -18,9 +18,17 @@ public class WebServer {
 
         HttpServer server = HttpServer.create(
                 new InetSocketAddress(8080), 0);
-                
+        // User authentication
+server.createContext("/api/register", AuthApi::register);
+server.createContext("/api/login", AuthApi::login);
+server.createContext("/api/me", AuthApi::me);
+server.createContext("/api/logout", AuthApi::logout);
+        // User Favourites
+server.createContext("/api/favourites", new FavouritesApi());
         // Restaurant search API
 server.createContext("/api/restaurants", new RestaurantApi());
+        // Restaurant reviews API
+server.createContext("/api/reviews", new ReviewApi());
 
         // Test Java server
         server.createContext("/api/health", exchange -> {

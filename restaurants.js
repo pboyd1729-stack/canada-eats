@@ -33,8 +33,61 @@ const restaurants =
     }
 ]; */
 
+
 const API_BASE = "/api";
 const PAGE_SIZE = 30;
+
+// Authentication and Favourites
+
+const savedFavouriteIds = new Set();
+let isLoggedIn = false;
+
+async function loadFavouriteState() {
+    const sessionResponse = await fetch("/api/me", {
+        credentials: "same-origin",
+        cache: "no-store"
+    });
+
+    if (sessionResponse.status === 401) {
+        isLoggedIn = false;
+        savedFavouriteIds.clear();
+        return;
+    }
+
+    if (!sessionResponse.ok) {
+        throw new Error(
+            "Unable to check login session (HTTP " +
+            sessionResponse.status + ")."
+        );
+    }
+
+    const session = await sessionResponse.json();
+
+    isLoggedIn = session.authenticated === true;
+    savedFavouriteIds.clear();
+
+    if (isLoggedIn) {
+        const response = await fetch("/api/favourites", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to load Favourites (HTTP " +
+                response.status + ")."
+            );
+        }
+
+        const favourites = await response.json();
+
+        favourites.forEach(restaurant => {
+            savedFavouriteIds.add(String(restaurant.id));
+        });
+    }
+}
+
+// Page Elements
 
 const form = document.getElementById("restaurantSearch");
 const list = document.getElementById("restaurantList");
@@ -82,7 +135,10 @@ const provinceNames = {
 async function getJSON(path, signal) {
     const response = await fetch(API_BASE + path, {
         method: "GET",
-        headers: { "Accept": "application/json" },
+        headers: {
+            "Accept": "application/json"
+        },
+        credentials: "same-origin",
         signal
     });
 
@@ -245,114 +301,374 @@ function createCard(restaurant) {
         );
     }
 
-    // Restaurant Details and Reviews
+    
+// Restaurant Details and Reviews
 
-    const details = document.createElement("details");
+const details = document.createElement("details");
 
-    const summary = textElement(
-        "summary",
-        "View Details and Reviews"
-    );
+const summary = textElement(
+    "summary",
+    "View Details and Reviews"
+);
 
-    details.append(summary);
+details.append(summary);
 
-    const detailsContent = document.createElement("div");
+const detailsContent = document.createElement("div");
 
-    if (
-        restaurant.postalCode &&
-        restaurant.postalCode !== ".."
-    ) {
-        detailsContent.append(
-            textElement(
-                "p",
-                "Postal Code: " + restaurant.postalCode
-            )
-        );
-    }
-
-    if (
-        restaurant.businessSubsector &&
-        restaurant.businessSubsector !== ".."
-    ) {
-        detailsContent.append(
-            textElement(
-                "p",
-                "Subsector: " + restaurant.businessSubsector
-            )
-        );
-    }
-
+if (restaurant.postalCode && restaurant.postalCode !== "..") {
     detailsContent.append(
-        textElement("h4", "Customer Reviews")
+        textElement("p", "Postal Code: " + restaurant.postalCode)
+    );
+}
+
+if (restaurant.businessSubsector &&
+        restaurant.businessSubsector !== "..") {
+    detailsContent.append(
+        textElement("p", "Subsector: " + restaurant.businessSubsector)
+    );
+}
+
+detailsContent.append(
+    textElement("h4", "Customer Reviews")
+);
+
+const reviewList = document.createElement("div");
+const reviewMessage = document.createElement("p");
+
+reviewMessage.setAttribute("role", "status");
+
+detailsContent.append(reviewList);
+
+// Send review changes to Java
+async function sendReview(method, values) {
+
+    const response = await fetch("/api/reviews", {
+        method: method,
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        credentials: "same-origin",
+        body: new URLSearchParams(values)
+    });
+
+    if (response.status === 401) {
+        window.location.href = "login.html";
+        return false;
+    }
+
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+
+        throw new Error(
+            error.error || "Unable to update review."
+        );
+    }
+
+    return true;
+}
+
+// Display reviews from Oracle
+async function loadReviews() {
+
+    reviewList.replaceChildren(
+        textElement("p", "Loading reviews...")
     );
 
-    const reviewList = document.createElement("div");
+    try {
+        const reviews = await getJSON(
+            "/reviews?businessId=" +
+            encodeURIComponent(restaurant.id)
+        );
 
-    detailsContent.append(reviewList);
-    details.append(detailsContent);
+        reviewList.replaceChildren();
 
-    let reviewsLoaded = false;
-
-    details.addEventListener("toggle", async () => {
-        if (!details.open || reviewsLoaded) {
-            return;
+        if (reviews.length === 0) {
+            reviewList.append(
+                textElement("p", "No reviews yet.")
+            );
         }
 
-        reviewsLoaded = true;
-        reviewList.textContent = "Loading reviews...";
+        reviews.forEach(review => {
 
-        try {
-            const reviews = await getJSON(
-                "/reviews?businessId=" +
-                encodeURIComponent(restaurant.id)
+            const reviewCard = document.createElement("div");
+            reviewCard.className = "review-card";
+
+            const username = textElement(
+                "strong",
+                review.username || "User"
             );
 
-            reviewList.replaceChildren();
+            const reviewText = textElement(
+                "p",
+                review.text || ""
+            );
 
-            if (reviews.length === 0) {
-                reviewList.append(
-                    textElement("p", "No reviews yet.")
-                );
-            } else {
-                reviews.forEach(review => {
-                    const reviewCard =
-                        document.createElement("div");
+            reviewCard.append(username, reviewText);
 
-                    reviewCard.className = "review-card";
+            // Only the review owner gets these buttons
+            if (review.canManage) {
 
-                    const username = textElement(
-                        "strong",
-                        review.username || "User"
-                    );
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.textContent = "Edit Review";
 
-                    const reviewText = textElement(
-                        "p",
+                editButton.addEventListener("click", async () => {
+
+                    const updatedText = prompt(
+                        "Edit your review:",
                         review.text || ""
                     );
 
-                    reviewCard.append(username, reviewText);
-                    reviewList.append(reviewCard);
-                });
-            }
-        } catch (error) {
-            reviewList.textContent =
-                "Unable to load reviews: " + error.message;
+                    if (updatedText === null) return;
 
-            reviewsLoaded = false;
+                    try {
+                        const saved = await sendReview("PUT", {
+                            reviewId: review.id,
+                            reviewText: updatedText
+                        });
+
+                        if (saved) {
+                            await loadReviews();
+                            reviewMessage.textContent =
+                                "Review updated successfully.";
+                        }
+                    } catch (error) {
+                        reviewMessage.textContent = error.message;
+                    }
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.textContent = "Delete Review";
+
+                deleteButton.addEventListener("click", async () => {
+
+                    if (!confirm("Delete this review?")) return;
+
+                    try {
+                        const deleted = await sendReview("DELETE", {
+                            reviewId: review.id
+                        });
+
+                        if (deleted) {
+                            await loadReviews();
+                            reviewMessage.textContent =
+                                "Review deleted successfully.";
+                        }
+                    } catch (error) {
+                        reviewMessage.textContent = error.message;
+                    }
+                });
+
+                reviewCard.append(editButton, deleteButton);
+            }
+
+            reviewList.append(reviewCard);
+        });
+
+    } catch (error) {
+        reviewList.textContent =
+            "Unable to load reviews: " + error.message;
+    }
+}
+
+// Review submission form
+if (isLoggedIn) {
+
+    const reviewForm = document.createElement("form");
+
+    const reviewTextarea = document.createElement("textarea");
+    reviewTextarea.placeholder = "Write your review...";
+    reviewTextarea.maxLength = 4000;
+    reviewTextarea.required = true;
+    reviewTextarea.rows = 4;
+
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.textContent = "Submit Review";
+
+    reviewForm.append(reviewTextarea, submitButton);
+
+    reviewForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        submitButton.disabled = true;
+        reviewMessage.textContent = "";
+
+        try {
+            const saved = await sendReview("POST", {
+                businessId: String(restaurant.id),
+                reviewText: reviewTextarea.value
+            });
+
+            if (saved) {
+                reviewTextarea.value = "";
+                await loadReviews();
+
+                reviewMessage.textContent =
+                    "Review submitted successfully.";
+            }
+
+        } catch (error) {
+            reviewMessage.textContent = error.message;
+
+        } finally {
+            submitButton.disabled = false;
         }
     });
 
-    card.append(details);
+    detailsContent.append(reviewForm);
 
-    // Favourites
+} else {
 
     const loginLink = document.createElement("a");
     loginLink.href = "login.html";
-    loginLink.className = "browse-button";
-    loginLink.textContent =
-        "Log in to save to Favourites";
+    loginLink.textContent = "Log in to write a review";
 
-    card.append(loginLink);
+    detailsContent.append(loginLink);
+}
+
+detailsContent.append(reviewMessage);
+details.append(detailsContent);
+
+details.addEventListener("toggle", () => {
+    if (details.open) {
+        loadReviews();
+    }
+});
+
+card.append(details);
+
+
+    // Favourites
+
+    const favouriteButton = document.createElement("button");
+
+    favouriteButton.type = "button";
+    favouriteButton.className = "browse-button";
+
+    const businessId = String(restaurant.id);
+
+    function updateFavouriteButton() {
+        if (!isLoggedIn) {
+            favouriteButton.textContent =
+                "Log in to save to Favourites";
+        } else if (savedFavouriteIds.has(businessId)) {
+            favouriteButton.textContent =
+                "♥ Remove from Favourites";
+        } else {
+            favouriteButton.textContent =
+                "♡ Add to Favourites";
+        }
+
+        favouriteButton.setAttribute(
+            "aria-pressed",
+            String(
+                isLoggedIn &&
+                savedFavouriteIds.has(businessId)
+            )
+        );
+    }
+
+    updateFavouriteButton();
+
+    favouriteButton.addEventListener("click", async () => {
+        favouriteButton.disabled = true;
+
+        try {
+            // Check the current login session
+            const sessionResponse = await fetch("/api/me", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (sessionResponse.status === 401) {
+                isLoggedIn = false;
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (!sessionResponse.ok) {
+                throw new Error(
+                    "Could not verify login. Please try again."
+                );
+            }
+
+            const session = await sessionResponse.json();
+
+            if (session.authenticated !== true) {
+                isLoggedIn = false;
+                window.location.href = "login.html";
+                return;
+            }
+
+            isLoggedIn = true;
+
+            const alreadySaved =
+                savedFavouriteIds.has(businessId);
+
+            // Save or remove restaurant
+            const response = await fetch("/api/favourites", {
+                method: alreadySaved ? "DELETE" : "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({
+                    businessId: businessId
+                })
+            });
+
+            if (response.status === 401) {
+                isLoggedIn = false;
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                let errorMessage =
+                    "Unable to update Favourites (HTTP " +
+                    response.status + ").";
+
+                try {
+                    const errorData = await response.json();
+
+                    if (errorData.error) {
+                        errorMessage = errorData.error;
+                    }
+                } catch (error) {
+                    // Keep the HTTP status message
+                }
+
+                throw new Error(errorMessage);
+            }
+
+            // Update saved restaurants
+            if (alreadySaved) {
+                savedFavouriteIds.delete(businessId);
+            } else {
+                savedFavouriteIds.add(businessId);
+            }
+
+            updateFavouriteButton();
+
+            showStatus(
+                alreadySaved
+                    ? "Restaurant removed from Favourites."
+                    : "Restaurant saved to Favourites."
+            );
+
+        } catch (error) {
+            showStatus(error.message, true);
+
+        } finally {
+            favouriteButton.disabled = false;
+            updateFavouriteButton();
+        }
+    });
+
+    card.append(favouriteButton);
 
     return card;
 }
@@ -360,6 +676,7 @@ function createCard(restaurant) {
 // Restaurant Results
 
 const pagination = document.createElement("div");
+
 pagination.className = "filter-buttons";
 list.after(pagination);
 
@@ -529,6 +846,12 @@ clearButton.addEventListener("click", async () => {
 
     if (searchTerm) {
         search.value = searchTerm;
+    }
+
+    try {
+        await loadFavouriteState();
+    } catch (error) {
+        console.error("Favourites status:", error);
     }
 
     try {

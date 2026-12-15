@@ -7,6 +7,7 @@
     <title>Register - Canada Eats</title>
     <link rel="stylesheet" href="style.css">
     <script src="register.js" defer></script>
+    <script src="auth-nav.js" defer></script>
 </head>
 <body>
 
@@ -30,26 +31,54 @@
         <h2>Register</h2>
 
         <form id="registerForm">
-            <label for="username">Username</label>
-            <input type="text" id="username" required>
 
-            <label for="email">Email</label>
-            <input type="email" id="email" required>
+    <label for="username">Username</label>
+    <input
+        type="text"
+        id="username"
+        name="username"
+        placeholder="Enter your username"
+        autocomplete="username"
+        required
+    >
 
-            <label for="password">Password</label>
-            <input type="password" id="password" required>
+    <label for="email">Email</label>
+    <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+    >
 
-            <label for="confirmPassword">Confirm Password</label>
-            <input type="password" id="confirmPassword" required>
+    <label for="password">Password</label>
+    <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Enter your password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+    >
 
-            <button type="submit">Create Account</button>
-        </form>
+    <label for="confirmPassword">Confirm Password</label>
+    <input
+        type="password"
+        id="confirmPassword"
+        name="confirmPassword"
+        placeholder="Confirm your password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+    >
 
-        <p id="registerMessage" role="status"></p>
+    <button type="submit">Create Account</button>
 
-        <p>Already have an account?
-            <a href="login.html">Login here</a>
-        </p>
+    <p id="registerMessage" role="status" aria-live="polite"></p>
+</form>
+
     </section>
 </main>
 
